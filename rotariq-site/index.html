@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RotarIQ — AI Training for Rotating Equipment Engineers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --steel:   #0E1A2B;
+    --steel2:  #162336;
+    --plate:   #1E2F44;
+    --amber:   #F5A623;
+    --amber2:  #FFBE55;
+    --chrome:  #C8D4DC;
+    --fog:     #6B7D8A;
+    --paper:   #F2F4F5;
+    --white:   #FFFFFF;
+    --green:   #2ECC71;
+    --red:     #E74C3C;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--steel);
+    color: var(--paper);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(14,26,43,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,212,220,0.08);
+  }
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--white);
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-cta {
+    background: var(--amber); color: var(--steel);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13px;
+    padding: 9px 20px; border: none; cursor: pointer;
+    letter-spacing: 0.02em; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--amber2); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 40px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 380px; gap: 80px; align-items: center;
+  }
+  /* background grid lines — blueprint feel */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(200,212,220,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,212,220,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block; width: 28px; height: 1px; background: var(--amber);
+  }
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 800; line-height: 0.95;
+    letter-spacing: -0.01em; text-transform: uppercase;
+    color: var(--white); margin-bottom: 28px;
+  }
+  h1 em {
+    font-style: normal; color: var(--amber);
+    display: block;
+  }
+  .hero-sub {
+    font-size: 16px; color: var(--chrome);
+    max-width: 480px; line-height: 1.7;
+    margin-bottom: 40px;
+  }
+  .hero-sub strong { color: var(--white); font-weight: 600; }
+
+  /* waitlist form */
+  .waitlist-form {
+    display: flex; gap: 0; max-width: 460px;
+  }
+  .waitlist-form input {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(200,212,220,0.2);
+    border-right: none;
+    color: var(--white); font-family: 'Inter', sans-serif; font-size: 14px;
+    padding: 14px 18px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .waitlist-form input::placeholder { color: var(--fog); }
+  .waitlist-form input:focus { border-color: var(--amber); }
+  .waitlist-form button {
+    background: var(--amber); color: var(--steel);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 14px 28px;
+    border: none; cursor: pointer; white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .waitlist-form button:hover { background: var(--amber2); }
+  .form-note {
+    font-size: 12px; color: var(--fog); margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .form-success {
+    display: none;
+    background: rgba(46,204,113,0.1);
+    border: 1px solid rgba(46,204,113,0.3);
+    color: var(--green);
+    padding: 14px 18px; font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* hero stats */
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 48px;
+    border-top: 1px solid rgba(200,212,220,0.1);
+    padding-top: 32px;
+  }
+  .hstat { display: flex; flex-direction: column; gap: 2px; }
+  .hstat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px; font-weight: 600; color: var(--amber);
+  }
+  .hstat-label { font-size: 11px; color: var(--fog); letter-spacing: 0.05em; }
+
+  /* ── GAUGE — THE SIGNATURE ── */
+  .gauge-panel {
+    background: var(--plate);
+    border: 1px solid rgba(200,212,220,0.1);
+    padding: 32px 28px 24px;
+    position: relative;
+  }
+  .gauge-panel::before {
+    content: 'EQUIPMENT STATUS';
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    color: var(--fog);
+    position: absolute; top: 14px; left: 28px;
+  }
+  .gauge-wrap { position: relative; width: 100%; }
+  svg.gauge { width: 100%; height: auto; display: block; }
+
+  .gauge-readout {
+    text-align: center; margin-top: 16px;
+  }
+  .readout-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px; font-weight: 600; color: var(--amber);
+    letter-spacing: 0.04em;
+  }
+  .readout-label {
+    font-size: 11px; color: var(--fog);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .gauge-metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    margin-top: 20px; background: rgba(200,212,220,0.08);
+  }
+  .gmetric {
+    background: var(--plate);
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .gmetric-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px; font-weight: 600; color: var(--chrome);
+  }
+  .gmetric-key {
+    font-size: 10px; color: var(--fog);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .status-dot {
+    display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--green);
+    margin-right: 5px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── SOCIAL PROOF STRIP ── */
+  .proof-strip {
+    background: var(--steel2);
+    border-top: 1px solid rgba(200,212,220,0.07);
+    border-bottom: 1px solid rgba(200,212,220,0.07);
+    padding: 24px 40px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 48px; flex-wrap: wrap;
+  }
+  .proof-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--fog);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .proof-item strong { color: var(--chrome); }
+
+  /* ── SECTIONS ── */
+  .section { padding: 96px 40px; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 14px;
+  }
+  h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800; text-transform: uppercase;
+    line-height: 1.0; letter-spacing: -0.01em;
+    color: var(--white); margin-bottom: 16px;
+  }
+  h2 span { color: var(--amber); }
+  .section-lead {
+    font-size: 16px; color: var(--chrome);
+    max-width: 600px; line-height: 1.75;
+    margin-bottom: 56px;
+  }
+
+  /* ── PROBLEM SECTION ── */
+  .problem-section { background: var(--steel2); }
+  .problem-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1px; background: rgba(200,212,220,0.08); margin-top: 48px;
+  }
+  .problem-card {
+    background: var(--steel2); padding: 32px 28px;
+  }
+  .problem-icon {
+    font-size: 28px; margin-bottom: 16px;
+  }
+  .problem-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px; font-weight: 700; text-transform: uppercase;
+    color: var(--white); margin-bottom: 10px; letter-spacing: 0.02em;
+  }
+  .problem-card p { font-size: 13px; color: var(--fog); line-height: 1.7; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { background: var(--steel); }
+  .how-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 40px; margin-top: 48px;
+  }
+  .how-step { position: relative; }
+  .step-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 72px; font-weight: 800;
+    color: rgba(245,166,35,0.12); line-height: 1;
+    margin-bottom: -12px;
+  }
+  .how-step h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 700; text-transform: uppercase;
+    color: var(--white); margin-bottom: 10px;
+    border-top: 2px solid var(--amber); padding-top: 14px;
+  }
+  .how-step p { font-size: 13px; color: var(--fog); line-height: 1.75; }
+
+  /* ── CURRICULUM ── */
+  .curriculum-section { background: var(--plate); }
+  .module-list { display: flex; flex-direction: column; gap: 1px; margin-top: 40px; }
+  .module {
+    background: var(--steel2);
+    display: grid; grid-template-columns: 48px 1fr auto;
+    align-items: center; gap: 20px;
+    padding: 20px 24px;
+    border-left: 2px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: default;
+  }
+  .module:hover {
+    border-left-color: var(--amber);
+    background: rgba(245,166,35,0.04);
+  }
+  .module-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 600; color: var(--amber);
+  }
+  .module-info h4 {
+    font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 3px;
+  }
+  .module-info p { font-size: 12px; color: var(--fog); }
+  .module-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 3px 8px;
+    border: 1px solid rgba(200,212,220,0.15);
+    color: var(--fog); white-space: nowrap;
+  }
+  .module-badge.ai { border-color: rgba(245,166,35,0.4); color: var(--amber); }
+
+  /* ── FOUNDER ── */
+  .founder-section { background: var(--steel2); }
+  .founder-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .founder-quote {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 600; line-height: 1.25; color: var(--white);
+    margin-bottom: 24px;
+  }
+  .founder-quote em { font-style: normal; color: var(--amber); }
+  .founder-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--fog); letter-spacing: 0.1em;
+  }
+  .cred-list { display: flex; flex-direction: column; gap: 12px; }
+  .cred {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 16px 20px;
+    background: var(--plate);
+    border-left: 2px solid var(--amber);
+  }
+  .cred-icon { font-size: 20px; flex-shrink: 0; }
+  .cred-text { font-size: 13px; color: var(--chrome); line-height: 1.6; }
+  .cred-text strong { color: var(--white); display: block; margin-bottom: 2px; }
+
+  /* ── PRICING ── */
+  .pricing-section { background: var(--steel); }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1px; background: rgba(200,212,220,0.08);
+    margin-top: 48px;
+  }
+  .price-card {
+    background: var(--steel2); padding: 36px 28px;
+    display: flex; flex-direction: column; gap: 0;
+    position: relative;
+  }
+  .price-card.featured { background: var(--plate); }
+  .featured-tag {
+    position: absolute; top: 0; right: 24px;
+    background: var(--amber); color: var(--steel);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 4px 10px;
+    font-weight: 700;
+  }
+  .price-tier {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--amber); margin-bottom: 12px;
+  }
+  .price-amount {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 42px; font-weight: 600; color: var(--white);
+    line-height: 1; margin-bottom: 4px;
+  }
+  .price-period { font-size: 12px; color: var(--fog); margin-bottom: 28px; }
+  .price-features {
+    list-style: none; display: flex; flex-direction: column; gap: 10px;
+    flex: 1; margin-bottom: 32px;
+  }
+  .price-features li {
+    font-size: 13px; color: var(--chrome);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .price-features li::before {
+    content: '→'; color: var(--amber);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .price-btn {
+    display: block; text-align: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; text-decoration: none;
+    padding: 14px; border: 1px solid var(--amber);
+    color: var(--amber); transition: all 0.2s; cursor: pointer;
+  }
+  .price-btn:hover, .price-btn.solid:hover { background: var(--amber2); color: var(--steel); border-color: var(--amber2); }
+  .price-btn.solid { background: var(--amber); color: var(--steel); }
+
+  /* ── FINAL CTA ── */
+  .cta-section {
+    background: var(--amber);
+    padding: 96px 40px;
+    text-align: center;
+  }
+  .cta-section h2 {
+    color: var(--steel); font-size: clamp(36px, 6vw, 72px);
+    margin-bottom: 16px;
+  }
+  .cta-section p { color: rgba(14,26,43,0.7); font-size: 16px; margin-bottom: 40px; }
+  .cta-form {
+    display: flex; gap: 0; max-width: 480px; margin: 0 auto;
+  }
+  .cta-form input {
+    flex: 1; background: rgba(14,26,43,0.12);
+    border: 1px solid rgba(14,26,43,0.2); border-right: none;
+    color: var(--steel); font-size: 14px; padding: 14px 18px; outline: none;
+    font-family: 'Inter', sans-serif;
+  }
+  .cta-form input::placeholder { color: rgba(14,26,43,0.5); }
+  .cta-form input:focus { border-color: var(--steel); }
+  .cta-form button {
+    background: var(--steel); color: var(--amber);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 14px 28px;
+    border: none; cursor: pointer; transition: background 0.2s;
+  }
+  .cta-form button:hover { background: var(--steel2); }
+  .cta-note { font-size: 12px; color: rgba(14,26,43,0.55); margin-top: 12px; }
+  .cta-success {
+    display: none;
+    background: rgba(14,26,43,0.12); border: 1px solid rgba(14,26,43,0.2);
+    color: var(--steel); padding: 14px 24px;
+    font-family: 'JetBrains Mono', monospace; font-size: 14px;
+    max-width: 480px; margin: 0 auto;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #080F19;
+    padding: 40px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    border-top: 1px solid rgba(200,212,220,0.06);
+  }
+  .footer-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.06em;
+    color: var(--fog); text-transform: uppercase;
+  }
+  .footer-logo span { color: var(--amber); }
+  .footer-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: rgba(107,125,138,0.6);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    nav { padding: 14px 20px; }
+    .hero { padding: 100px 20px 60px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .gauge-panel { display: none; }
+    .section { padding: 64px 20px; }
+    .proof-strip { padding: 20px; gap: 24px; }
+    .founder-grid { grid-template-columns: 1fr; gap: 40px; }
+    footer { padding: 28px 20px; }
+    .cta-section { padding: 64px 20px; }
+  }
+  @media (max-width: 540px) {
+    .waitlist-form { flex-direction: column; }
+    .waitlist-form input { border-right: 1px solid rgba(200,212,220,0.2); border-bottom: none; }
+    .cta-form { flex-direction: column; }
+    .cta-form input { border-right: 1px solid rgba(14,26,43,0.2); border-bottom: none; }
+    .hero-stats { flex-wrap: wrap; gap: 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Rotar<span>IQ</span></div>
+  <a class="nav-cta" href="#cta">Join Waitlist</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <div class="hero-eyebrow">AI-Powered · Industrial Training</div>
+      <h1>Train Like<br>the Machine<br><em>Depends on It.</em></h1>
+      <p class="hero-sub">
+        The first AI tutoring platform built exclusively for <strong>rotating equipment engineers</strong>.
+        Pumps, compressors, turbines, reliability — mastered through adaptive AI, real case studies, and expert-built curriculum.
+      </p>
+
+      <div class="waitlist-form" id="hero-form">
+        <input type="email" id="hero-email" placeholder="your@email.com" autocomplete="email">
+        <button onclick="submitWaitlist('hero')">Get Early Access</button>
+      </div>
+      <div class="form-success" id="hero-success">
+        ✓ &nbsp;You're on the list. We'll notify you at launch.
+      </div>
+      <p class="form-note">// Early access · No credit card · Limited spots</p>
+
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-num">$50B+</div>
+          <div class="hstat-label">Rotating equipment market</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num">32%</div>
+          <div class="hstat-label">CAGR — AI tutoring 2026–34</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num">0</div>
+          <div class="hstat-label">Platforms built for this niche</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGNATURE: INSTRUMENT GAUGE PANEL -->
+    <div class="gauge-panel">
+      <div class="gauge-wrap">
+        <svg class="gauge" viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background arc track -->
+          <path d="M 30 160 A 120 120 0 0 1 270 160" stroke="rgba(200,212,220,0.1)" stroke-width="18" fill="none" stroke-linecap="round"/>
+          <!-- Red zone arc -->
+          <path d="M 30 160 A 120 120 0 0 1 90 62" stroke="#E74C3C" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.6"/>
+          <!-- Yellow zone arc -->
+          <path d="M 90 62 A 120 120 0 0 1 180 35" stroke="#F5A623" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.6"/>
+          <!-- Green zone arc -->
+          <path d="M 180 35 A 120 120 0 0 1 270 160" stroke="#2ECC71" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.6"/>
+
+          <!-- Zone labels -->
+          <text x="38" y="182" font-family="JetBrains Mono" font-size="8" fill="#E74C3C" opacity="0.7">FAULT</text>
+          <text x="131" y="26" font-family="JetBrains Mono" font-size="8" fill="#F5A623" opacity="0.7" text-anchor="middle">CAUTION</text>
+          <text x="248" y="182" font-family="JetBrains Mono" font-size="8" fill="#2ECC71" opacity="0.7" text-anchor="end">OPTIMAL</text>
+
+          <!-- Tick marks -->
+          <g stroke="rgba(200,212,220,0.25)" stroke-width="1">
+            <line x1="30" y1="160" x2="43" y2="160" transform="rotate(-180 150 160)"/>
+            <line x1="30" y1="160" x2="40" y2="160" transform="rotate(-162 150 160)"/>
+            <line x1="30" y1="160" x2="40" y2="160" transform="rotate(-144 150 160)"/>
+            <line x1="30" y1="160" x2="43" y2="160" transform="rotate(-126 150 160)"/>
+            <line x1="30" y1="160" x2="40" y2="160" transform="rotate(-108 150 160)"/>
+            <line x1="30" y1="160" x2="40" y2="160" transform="rotate(-90 150 160)"/>
+            <line x1="30" y1="160" x2="43" y2="160" transform="rotate(-72 150 160)"/>
+            <line x1="30" y1="160" x2="40" y2="160" transform="rotate(-54 150 160)"/>
+            <line x1="30" y1="160" x2="40" y2="160" transform="rotate(-36 150 160)"/>
+            <line x1="30" y1="160" x2="43" y2="160" transform="rotate(-18 150 160)"/>
+            <line x1="30" y1="160" x2="43" y2="160" transform="rotate(0 150 160)"/>
+          </g>
+
+          <!-- Needle -->
+          <g id="needle" style="transform-origin: 150px 160px; transform: rotate(-160deg);">
+            <line x1="150" y1="160" x2="150" y2="55" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="150" y1="160" x2="150" y2="175" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+            <circle cx="150" cy="160" r="7" fill="#1E2F44" stroke="white" stroke-width="2"/>
+            <circle cx="150" cy="160" r="3" fill="white"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="gauge-readout">
+        <div class="readout-value" id="gauge-value">98.4</div>
+        <div class="readout-label">Efficiency · %</div>
+      </div>
+
+      <div class="gauge-metrics">
+        <div class="gmetric">
+          <div class="gmetric-val"><span class="status-dot"></span>ONLINE</div>
+          <div class="gmetric-key">System Status</div>
+        </div>
+        <div class="gmetric">
+          <div class="gmetric-val" id="vibration">1.2 mm/s</div>
+          <div class="gmetric-key">Vibration RMS</div>
+        </div>
+        <div class="gmetric">
+          <div class="gmetric-val">3,580 RPM</div>
+          <div class="gmetric-key">Shaft Speed</div>
+        </div>
+        <div class="gmetric">
+          <div class="gmetric-val">72°C</div>
+          <div class="gmetric-key">Bearing Temp</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF STRIP -->
+<div class="proof-strip">
+  <div class="proof-item">Covers <strong>Pumps · Compressors · Turbines</strong></div>
+  <div class="proof-item">Built by <strong>Rotating Equipment Specialists</strong></div>
+  <div class="proof-item">AI tutor available <strong>24/7</strong></div>
+  <div class="proof-item">Industry sectors: <strong>O&G · Petrochemical · Power</strong></div>
+</div>
+
+<!-- PROBLEM SECTION -->
+<section class="section problem-section">
+  <div class="section-inner">
+    <div class="section-tag">// The Problem</div>
+    <h2>Why Engineers <span>Stay Behind</span></h2>
+    <p class="section-lead">
+      Rotating equipment knowledge is deep, highly specialized, and notoriously hard to access. Generic platforms don't cut it.
+    </p>
+
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon">📚</div>
+        <h3>Training Is Stuck in 1995</h3>
+        <p>Most rotating equipment courses are dense PDFs, expensive in-person workshops, or dry lecture recordings with no interactivity. You forget 80% within a week.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">⏳</div>
+        <h3>Senior Engineers Are Retiring</h3>
+        <p>Decades of hands-on knowledge is walking out the door. Junior and mid-level engineers are left to figure out surge, cavitation, and lube system failures on their own.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🌐</div>
+        <h3>Generic Platforms Don't Speak Your Language</h3>
+        <p>Udemy and Coursera have no idea what API 618 is, or why NPSH margin matters. You need a platform that already knows the fundamentals — and goes deeper.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">💸</div>
+        <h3>Masterclasses Cost $3,000–$8,000</h3>
+        <p>Industry-specific live training is priced for corporate budgets. Self-funded engineers and small teams get priced out of the best knowledge in the field.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section how-section">
+  <div class="section-inner">
+    <div class="section-tag">// How RotarIQ Works</div>
+    <h2>Adaptive. Expert-Built. <span>Always On.</span></h2>
+    <p class="section-lead">RotarIQ combines structured engineering curriculum with an AI tutor that knows rotating equipment inside out — and learns how you learn.</p>
+
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="step-num">01</div>
+        <h3>Set Your Knowledge Baseline</h3>
+        <p>A diagnostic assessment maps exactly where you are — from centrifugal pump basics to advanced compressor surge analysis. No wasted time on what you already know.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-num">02</div>
+        <h3>Learn Through Real Failure Cases</h3>
+        <p>Modules are built around real-world failure scenarios: a bearing that ran to destruction, a compressor that surged at startup, a seal system that cost 3 days of downtime.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-num">03</div>
+        <h3>Ask the AI Tutor Anything</h3>
+        <p>Stuck on NPSH calculations? Confused about the difference between API 610 vs 674? The AI tutor gives you specific, technical answers — not generic search results.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-num">04</div>
+        <h3>Earn Verifiable Certifications</h3>
+        <p>Complete a module track and earn a RotarIQ certification in Pumps, Compressors, or Reliability. Verifiable, shareable, and recognized by industry professionals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURRICULUM -->
+<section class="section curriculum-section">
+  <div class="section-inner">
+    <div class="section-tag">// Curriculum</div>
+    <h2>What You'll <span>Master</span></h2>
+    <p class="section-lead">Built from decades of field experience across oil & gas, petrochemical, and power generation.</p>
+
+    <div class="module-list">
+      <div class="module">
+        <div class="module-num">M-01</div>
+        <div class="module-info">
+          <h4>Centrifugal Pump Fundamentals</h4>
+          <p>Performance curves, NPSH, cavitation, impeller selection, system resistance</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+      <div class="module">
+        <div class="module-num">M-02</div>
+        <div class="module-info">
+          <h4>Mechanical Seals & Seal Systems</h4>
+          <p>API 682 seal plans, flush arrangements, failure modes, field troubleshooting</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+      <div class="module">
+        <div class="module-num">M-03</div>
+        <div class="module-info">
+          <h4>Centrifugal Compressor Operation</h4>
+          <p>Surge, stonewall, performance maps, anti-surge control, inter/aftercooling</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+      <div class="module">
+        <div class="module-num">M-04</div>
+        <div class="module-info">
+          <h4>Reciprocating Compressors</h4>
+          <p>Valve mechanics, pulsation control, API 618, capacity control methods, lube systems</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+      <div class="module">
+        <div class="module-num">M-05</div>
+        <div class="module-info">
+          <h4>Steam & Gas Turbines</h4>
+          <p>Stage efficiency, governing systems, trip & throttle valves, blade erosion, overhaul planning</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+      <div class="module">
+        <div class="module-num">M-06</div>
+        <div class="module-info">
+          <h4>Vibration Analysis & Condition Monitoring</h4>
+          <p>ISO 10816 limits, spectrum analysis, bearing fault frequencies, alignment & balancing</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+      <div class="module">
+        <div class="module-num">M-07</div>
+        <div class="module-info">
+          <h4>Predictive Maintenance & Digital Tools</h4>
+          <p>Digital twins, IoT sensor integration, ML-based anomaly detection, RCM frameworks</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+      <div class="module">
+        <div class="module-num">M-08</div>
+        <div class="module-info">
+          <h4>Root Cause Analysis — Field Cases</h4>
+          <p>RCA methods applied to 20 real rotating equipment failure scenarios with full investigation walkthroughs</p>
+        </div>
+        <div class="module-badge ai">AI Tutor</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDER -->
+<section class="section founder-section">
+  <div class="section-inner">
+    <div class="founder-grid">
+      <div>
+        <div class="section-tag">// Built by an Engineer, for Engineers</div>
+        <div class="founder-quote">
+          "I've spent years diagnosing failures that shouldn't have happened — because the engineer on site didn't have access to the right knowledge at the right time. <em>RotarIQ fixes that.</em>"
+        </div>
+        <div class="founder-name">— Founder · Rotating Equipment & Industrial Systems Specialist</div>
+      </div>
+      <div class="cred-list">
+        <div class="cred">
+          <div class="cred-icon">⚙️</div>
+          <div class="cred-text">
+            <strong>Rotating Equipment Specialist</strong>
+            Deep expertise in pumps, compressors, turbines, and gearboxes across major industrial sectors
+          </div>
+        </div>
+        <div class="cred">
+          <div class="cred-icon">🏭</div>
+          <div class="cred-text">
+            <strong>Mechanical & Industrial Systems Background</strong>
+            Real plant experience — not textbook theory. Curriculum built from actual field cases and failure investigations.
+          </div>
+        </div>
+        <div class="cred">
+          <div class="cred-icon">🔬</div>
+          <div class="cred-text">
+            <strong>Oil & Gas · Petrochemical · Power Generation</strong>
+            Sector coverage across the industries that depend most on rotating equipment reliability
+          </div>
+        </div>
+        <div class="cred">
+          <div class="cred-icon">🤖</div>
+          <div class="cred-text">
+            <strong>AI Meets Field Knowledge</strong>
+            The AI tutor is trained on engineering knowledge your average chatbot doesn't have — API standards, failure modes, diagnostic logic
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section pricing-section" id="pricing">
+  <div class="section-inner">
+    <div class="section-tag">// Pricing</div>
+    <h2>Simple. <span>Engineer-Fair.</span></h2>
+    <p class="section-lead">Early access members lock in founding pricing — guaranteed for life. No corporate approval needed.</p>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tier">Solo Engineer</div>
+        <div class="price-amount">$49</div>
+        <div class="price-period">per month · cancel anytime</div>
+        <ul class="price-features">
+          <li>Full access to all 8 module tracks</li>
+          <li>AI tutor — unlimited questions</li>
+          <li>Progress tracking dashboard</li>
+          <li>RotarIQ certification on completion</li>
+          <li>Mobile + desktop access</li>
+        </ul>
+        <a href="#cta" class="price-btn">Join Waitlist</a>
+      </div>
+      <div class="price-card featured">
+        <div class="featured-tag">★ Most Popular</div>
+        <div class="price-tier">Pro Engineer</div>
+        <div class="price-amount">$89</div>
+        <div class="price-period">per month · cancel anytime</div>
+        <ul class="price-features">
+          <li>Everything in Solo</li>
+          <li>Priority AI tutor response</li>
+          <li>Downloadable field reference cards</li>
+          <li>Live monthly Q&A with the founder</li>
+          <li>Early access to new modules</li>
+          <li>LinkedIn-verifiable certification badge</li>
+        </ul>
+        <a href="#cta" class="price-btn solid">Join Waitlist</a>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Team / Company</div>
+        <div class="price-amount">$249</div>
+        <div class="price-period">per month · up to 10 seats</div>
+        <ul class="price-features">
+          <li>Everything in Pro</li>
+          <li>Team progress reporting</li>
+          <li>Custom onboarding for your equipment</li>
+          <li>Dedicated Slack channel support</li>
+          <li>Invoice billing available</li>
+        </ul>
+        <a href="#cta" class="price-btn">Join Waitlist</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta-section" id="cta">
+  <h2>The Gap in Knowledge<br>Is Costing Reliability.</h2>
+  <p>Join the waitlist and be first to access the only AI tutoring platform built for rotating equipment professionals.</p>
+
+  <div class="cta-form" id="cta-form">
+    <input type="email" id="cta-email" placeholder="your@email.com" autocomplete="email">
+    <button onclick="submitWaitlist('cta')">Claim Early Access</button>
+  </div>
+  <div class="cta-success" id="cta-success">
+    ✓ &nbsp;You're on the early access list. We'll be in touch soon.
+  </div>
+  <p class="cta-note">No spam. No credit card. Just first access when we launch.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Rotar<span>IQ</span></div>
+  <div class="footer-note">© 2026 RotarIQ · AI Training for Rotating Equipment Engineers · rotariq.com</div>
+</footer>
+
+<script>
+  /* ── GAUGE ANIMATION ── */
+  (function() {
+    const needle = document.getElementById('needle');
+    const valueEl = document.getElementById('gauge-value');
+    if (!needle) return;
+
+    // Sweep from fault (−160°) to optimal (0°) over 2.5s
+    let startTime = null;
+    const duration = 2500;
+    const startDeg = -160;
+    const endDeg = 20;   // slightly into green
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function animate(ts) {
+      if (!startTime) startTime = ts;
+      const elapsed = ts - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = easeOut(progress);
+      const deg = startDeg + (endDeg - startDeg) * eased;
+      needle.style.transform = `rotate(${deg}deg)`;
+
+      // Update readout value
+      const val = (20 + eased * 78.4).toFixed(1);
+      if (valueEl) valueEl.textContent = val;
+
+      if (progress < 1) requestAnimationFrame(animate);
+      else {
+        // subtle oscillation after settling
+        let osc = 0;
+        setInterval(() => {
+          osc += 0.08;
+          const jitter = Math.sin(osc) * 1.5;
+          needle.style.transform = `rotate(${endDeg + jitter}deg)`;
+          const jVal = (98.4 + Math.sin(osc * 0.7) * 0.3).toFixed(1);
+          if (valueEl) valueEl.textContent = jVal;
+        }, 60);
+      }
+    }
+
+    // Start after short delay
+    setTimeout(() => requestAnimationFrame(animate), 400);
+  })();
+
+  /* ── VIBRATION READOUT OSCILLATION ── */
+  (function() {
+    const el = document.getElementById('vibration');
+    if (!el) return;
+    let t = 0;
+    setInterval(() => {
+      t += 0.05;
+      const val = (1.2 + Math.sin(t) * 0.15).toFixed(1);
+      el.textContent = val + ' mm/s';
+    }, 200);
+  })();
+
+  /* ── WAITLIST FORM — MAILCHIMP ── */
+  // Mailchimp JSONP endpoint (note: &amp; decoded to & and post → post-json, c= callback param added)
+  const MC_ACTION = 'https://rotariq.us7.list-manage.com/subscribe/post-json?u=8a8832a73bb7f9c95ac6c5451&id=3e2f694d57&f_id=00dbc8e4f0';
+
+  function submitWaitlist(source) {
+    const emailEl  = document.getElementById(source + '-email');
+    const formEl   = document.getElementById(source + '-form');
+    const successEl = document.getElementById(source + '-success');
+    if (!emailEl) return;
+
+    const email = emailEl.value.trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!valid) {
+      emailEl.style.borderColor = '#E74C3C';
+      emailEl.placeholder = 'Enter a valid email address';
+      setTimeout(() => {
+        emailEl.style.borderColor = '';
+        emailEl.placeholder = 'your@email.com';
+      }, 2000);
+      return;
+    }
+
+    // Disable button while submitting
+    const btn = formEl ? formEl.querySelector('button') : null;
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+
+    // Mailchimp requires JSONP for cross-origin static HTML submissions
+    const callbackName = 'mcCallback_' + source + '_' + Date.now();
+    const script = document.createElement('script');
+
+    window[callbackName] = function(data) {
+      // Clean up
+      delete window[callbackName];
+      script.remove();
+      if (btn) { btn.disabled = false; btn.textContent = source === 'cta' ? 'Claim Early Access' : 'Get Early Access'; }
+
+      if (data.result === 'success') {
+        if (formEl)    formEl.style.display    = 'none';
+        if (successEl) successEl.style.display = 'block';
+      } else {
+        // Already subscribed or other Mailchimp message — treat as success for UX
+        const msg = (data.msg || '').toLowerCase();
+        if (msg.includes('already subscribed')) {
+          if (formEl)    formEl.style.display    = 'none';
+          if (successEl) {
+            successEl.style.display = 'block';
+            successEl.textContent   = '✓  You\'re already on the list — we\'ll be in touch!';
+          }
+        } else {
+          emailEl.style.borderColor = '#E74C3C';
+          emailEl.placeholder = 'Something went wrong — try again';
+          emailEl.value = '';
+          setTimeout(() => {
+            emailEl.style.borderColor = '';
+            emailEl.placeholder = 'your@email.com';
+          }, 3000);
+        }
+      }
+    };
+
+    script.src = MC_ACTION + '&EMAIL=' + encodeURIComponent(email) + '&c=' + callbackName;
+    document.head.appendChild(script);
+
+    // Timeout fallback (10s) — treat as success so we don't leave user hanging
+    setTimeout(() => {
+      if (window[callbackName]) {
+        delete window[callbackName];
+        script.remove();
+        if (formEl)    formEl.style.display    = 'none';
+        if (successEl) successEl.style.display = 'block';
+      }
+    }, 10000);
+  }
+
+  // Allow Enter key on inputs
+  document.querySelectorAll('input[type="email"]').forEach(input => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const id = input.id.replace('-email', '');
+        submitWaitlist(id);
+      }
+    });
+  });
+</script>
+</body>
+</html>
